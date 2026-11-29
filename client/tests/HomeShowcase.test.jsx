@@ -80,14 +80,23 @@ describe("Home", () => {
     renderPage(Home);
     const headings = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
     expect(headings).toEqual([
+      "Building AI that works in the real world.",
       "See what an integration does.",
       "Built for businesses first. Mentorship for developers.",
       "Real systems, built and shipped.",
       "Three steps from first call to real progress.",
-      "Software engineering discipline, applied to AI.",
       "Questions people ask first.",
       "Let's talk about what you want to build.",
     ]);
+  });
+
+  it("introduces the engineer immediately after the film", () => {
+    renderPage(Home);
+    const intro = sectionByHeading("Building AI that works in the real world.");
+    expect(intro.previousElementSibling).toContainElement(screen.getByLabelText("DevKofi autonomous AI factory film"));
+    expect(intro.nextElementSibling).toBe(sectionByHeading("See what an integration does."));
+    expect(within(intro).getByRole("img", { name: "Kofi Arhin" })).toHaveAttribute("src", expect.stringContaining("ssklwevepeqd9j4abvgl.jpg"));
+    expect(within(intro).getByRole("link", { name: "More about me" })).toHaveAttribute("href", "/about");
   });
 
   it("features AI integration first, then the two mentorship services", () => {
