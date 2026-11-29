@@ -1,5 +1,11 @@
 # DevKofi Current State
 
+## Current checkpoint: IDE-205 homepage video hero
+
+- Implemented on `claude/dazzling-cray-nq3ht0` from `main` `a9b627c`: the homepage `PageHero` portrait/points layout is replaced by `client/src/Pages/Home/HomeVideoHero.jsx`, a native muted/looping/inline Cloudinary film (`devkofi/hero/devkofi-hero-final-60s`, asset_id `dc1aebce3463a2d888bd6201bafe1864`, 1280×720, 60 s, no audio) with an external pause/play control, reduced-motion no-autoplay, blocked-autoplay and load-failure static fallback, and a text equivalent. Heading, summary and Book/Work/Calendly CTAs preserved; shared `PageHero` untouched.
+- Asset uploaded from the private Drive original via a signed Cloudinary upload (no Drive sharing changes); delivered bytes match the source sha256.
+- Verified locally: client Vitest 198/198 (27 files), ESLint clean, Vite build OK; Playwright against `vite preview` at 360/390/768/1024/1440 widths, reduced motion and blocked video. Only console error is the pre-existing `/api/admin/auth/me` 500 (no backend in preview, also on `main`). Not merged, deployed or released.
+
 ## Current checkpoint: deploy preflight overlay label
 
 - Production runs `15f984f` (`devkofi-*:release-15f984f0c4eb`) from the first `scripts/deploy.sh` cutover. Its containers record `compose.yaml,.deploy-state/candidate.yaml` as their Compose files, which the preflight rejected, so `deploy:check` and every later deploy failed with "unexpected Compose configuration".

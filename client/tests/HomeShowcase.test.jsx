@@ -49,29 +49,25 @@ describe("Home", () => {
     expect(screen.getByRole("link", { name: "See the work" })).toHaveAttribute("href", "/work");
   });
 
-  it("renders the hero portrait with the homepage size modifier and stable image attributes", () => {
+  it("leads with the Cloudinary hero film instead of the old portrait", () => {
     renderPage(Home);
-    const portrait = screen.getByAltText("Kofi Arhin, AI engineer and founder of DevKofi");
-    expect(portrait).toHaveAttribute("width", "880");
-    expect(portrait).toHaveAttribute("height", "1100");
-    expect(portrait.getAttribute("fetchpriority")).toBe("high");
-    expect(portrait.closest("figure")).toHaveClass("site-portrait", "site-portrait--home");
+    expect(screen.queryByAltText("Kofi Arhin, AI engineer and founder of DevKofi")).not.toBeInTheDocument();
+    const film = screen.getByLabelText("DevKofi autonomous AI factory film");
+    expect(film.tagName).toBe("VIDEO");
+    expect(film.getAttribute("src")).toMatch(/^https:\/\/res\.cloudinary\.com\/dlsiabgiw\/video\/upload\/.+\.mp4$/);
+    expect(film).toHaveAttribute("width", "1280");
+    expect(film).toHaveAttribute("height", "720");
   });
 
-  it("styles the homepage portrait full-bleed below 960px without 100vw and keeps desktop sizing", () => {
-    const home = blockAfter(siteStyles, ".site-portrait--home");
-    expect(home).not.toBe("");
-    expect(home).not.toContain("clamp(240px, 72vw, 340px)");
-
-    const mobile = blockAfter(home, "@media (max-width: 959px)");
-    expect(mobile).toMatch(/width:\s*calc\(100% \+ 2 \* var\(--page-gutter\)\)/);
-    expect(mobile).toMatch(/margin-inline:\s*calc\(-1 \* var\(--page-gutter\)\)/);
-    expect(mobile).toMatch(/max-width:\s*none/);
-    expect(mobile).not.toContain("100vw");
-
-    expect(blockAfter(home, "@media (min-width: 960px)")).toMatch(/max-width:\s*360px/);
-    expect(blockAfter(home, "@media (min-width: 960px) and (max-height: 760px)")).toMatch(/max-width:\s*300px/);
-    expect(blockAfter(home, "img")).toMatch(/height:\s*auto/);
+  it("reserves a 16:9 frame and shows the whole film without cropping or 100vw", () => {
+    const film = blockAfter(siteStyles, ".home-film");
+    const hero = blockAfter(siteStyles, ".home-hero");
+    expect(film).not.toBe("");
+    expect(hero).not.toBe("");
+    expect(blockAfter(film, "&__frame")).toMatch(/aspect-ratio:\s*16 \/ 9/);
+    expect(blockAfter(film, "&__video")).toMatch(/object-fit:\s*contain/);
+    expect(film).not.toContain("100vw");
+    expect(hero).not.toContain("100vw");
   });
 
   it("follows the approved section order", () => {
