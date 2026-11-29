@@ -1,5 +1,11 @@
 # DevKofi Current State
 
+## Current checkpoint: IDE-208 full-bleed homepage video hero
+
+- Implemented on `claude/dazzling-cray-nq3ht0` (restarted from `main` `0386152` after IDE-205/PR #79 merged and deployed): the homepage hero is now the Cloudinary film alone, at full width and `100svh` minus the sticky header (73px desktop, 65px ≤1020px). No padding, border or radius. All hero copy, CTAs, captions and panels are removed visually. The `h1`, film summary and scene list stay as visually hidden text, and an icon-only pause/play button remains (WCAG 2.2.2).
+- `object-fit: contain` on the film's own dark background (`#030703`). Wide desktop screens are nearly edge to edge; portrait phones show the 16:9 film centred between dark bands, because cover would crop the film's edge text.
+- Verified locally: Vitest 198/198, ESLint, Vite build; Playwright on `vite preview` at 1920/1440/1280/768/390/360 px, iPhone 13 emulation, reduced motion and blocked video. Not merged or deployed.
+
 ## Current checkpoint: IDE-205 homepage video hero
 
 - Implemented on `claude/dazzling-cray-nq3ht0` from `main` `a9b627c`: the homepage `PageHero` portrait/points layout is replaced by `client/src/Pages/Home/HomeVideoHero.jsx`, a native muted/looping/inline Cloudinary film (`devkofi/hero/devkofi-hero-final-60s`, asset_id `dc1aebce3463a2d888bd6201bafe1864`, 1280×720, 60 s, no audio) with an external pause/play control, reduced-motion no-autoplay, blocked-autoplay and load-failure static fallback, and a text equivalent. Heading, summary and Book/Work/Calendly CTAs preserved; shared `PageHero` untouched.

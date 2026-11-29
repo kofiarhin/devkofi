@@ -1,12 +1,9 @@
-import { Link } from "react-router-dom";
 import { Plugs, Brain, Stack } from "@phosphor-icons/react";
 import { profileImageSecondary } from "../../constants/constants";
 import { caseStudies, homeFaq, howItWorks, positioning, services } from "../../constants/siteOffer";
 import AiDemo from "../../components/Site/AiDemo";
 import HomeVideoHero from "./HomeVideoHero";
 import {
-  BookCallButton,
-  CalendlyLink,
   Faq,
   FinalCta,
   Parallax,
@@ -22,23 +19,7 @@ const serviceIcons = [Plugs, Brain, Stack];
 
 const Home = () => (
   <main className="site-page">
-    <HomeVideoHero
-      eyebrow={positioning.eyebrow}
-      title={
-        <>
-          AI that works inside the systems <span className="site-gradient-text">you already run.</span>
-        </>
-      }
-      body={positioning.body}
-    >
-      <div className="site-actions">
-        <BookCallButton />
-        <Link className="site-button site-button--secondary" to="/work">
-          See the work
-        </Link>
-        <CalendlyLink />
-      </div>
-    </HomeVideoHero>
+    <HomeVideoHero title={positioning.title} />
 
     <section className="site-section ai-demo-strip" aria-labelledby="ai-demo-heading">
       <div className="site-container">

@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "../../src/Pages/Home/Home";
-import { BOOK_CALL_PATH } from "../../src/constants/booking";
 import { homeHeroVideo } from "../../src/constants/homeHeroVideo";
 
 const motion = vi.hoisted(() => ({ reduced: false }));
@@ -26,7 +25,7 @@ const renderHome = async () => {
 const getHero = () => screen.getByRole("region", { name: /ai that works inside the systems/i });
 const getVideo = () => getHero().querySelector("video");
 
-describe("Home video hero", () => {
+describe("Home full-bleed video hero", () => {
   let playSpy;
   let pauseSpy;
 
@@ -54,53 +53,61 @@ describe("Home video hero", () => {
     );
     expect(video).toHaveAttribute("src", homeHeroVideo.src);
     expect(video).toHaveAttribute("poster", homeHeroVideo.poster);
-    expect(homeHeroVideo.poster).toMatch(/^https:\/\/res\.cloudinary\.com\//);
     expect(video.muted).toBe(true);
     expect(video).toHaveAttribute("loop");
     expect(video).toHaveAttribute("playsinline");
     expect(video).toHaveAttribute("autoplay");
-    expect(video).toHaveAttribute("width", "1280");
-    expect(video).toHaveAttribute("height", "720");
+    expect(video).toHaveClass("home-hero__video");
     expect(playSpy).toHaveBeenCalled();
   });
 
-  it("removes the old portrait-led hero and hero points", async () => {
+  it("contains only the film: no visible heading, copy, CTAs, captions or panels", async () => {
     await renderHome();
     const hero = getHero();
 
-    expect(within(hero).queryByRole("img", { name: /kofi arhin/i })).not.toBeInTheDocument();
-    expect(hero.querySelector(".site-hero-points")).toBeNull();
-    expect(hero.querySelector(".site-portrait")).toBeNull();
+    expect(within(hero).queryAllByRole("link")).toHaveLength(0);
+    expect(hero.querySelector("figure, figcaption, details, .site-eyebrow, .site-actions, .home-film")).toBeNull();
+    // Every text node in the hero sits inside a visually hidden element.
+    const walker = document.createTreeWalker(hero, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent.trim()) continue;
+      expect(node.parentElement.closest(".site-visually-hidden")).not.toBeNull();
+    }
   });
 
-  it("keeps the semantic heading, summary and CTAs", async () => {
+  it("keeps one visually hidden h1 that names the hero", async () => {
     await renderHome();
-    const hero = getHero();
+    const heading = within(getHero()).getByRole("heading", { level: 1 });
 
-    expect(within(hero).getByRole("heading", { level: 1, name: /ai that works inside the systems you already run/i })).toBeInTheDocument();
-    expect(within(hero).getByText(/i integrate ai into existing software/i)).toBeInTheDocument();
-    expect(within(hero).getByRole("link", { name: /book/i })).toHaveAttribute("href", BOOK_CALL_PATH);
-    expect(within(hero).getByRole("link", { name: /see the work/i })).toHaveAttribute("href", "/work");
+    expect(heading).toHaveTextContent("AI that works inside the systems you already run.");
+    expect(heading).toHaveClass("site-visually-hidden");
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("provides a text equivalent of the silent film", async () => {
+  it("provides an accessible name and a text equivalent of the silent film", async () => {
     await renderHome();
     const hero = getHero();
     const video = getVideo();
 
-    const describedBy = video.getAttribute("aria-describedby");
-    expect(describedBy).toBeTruthy();
-    expect(hero.querySelector(`#${describedBy}`)).toHaveTextContent(/silent/i);
+    expect(video).toHaveAttribute("aria-label", homeHeroVideo.label);
+    const summary = hero.querySelector(`#${video.getAttribute("aria-describedby")}`);
+    expect(summary).toHaveTextContent(/silent/i);
+    expect(summary.closest(".site-visually-hidden")).not.toBeNull();
     homeHeroVideo.scenes.forEach((scene) => {
       expect(within(hero).getByText(scene)).toBeInTheDocument();
     });
   });
 
-  it("lets the visitor pause and resume the film", async () => {
+  it("keeps an icon-only pause/play control for the autoplaying film", async () => {
     const user = userEvent.setup();
     await renderHome();
 
-    await user.click(screen.getByRole("button", { name: /pause film/i }));
+    const pause = screen.getByRole("button", { name: /pause film/i });
+    expect(pause).toHaveClass("home-hero__toggle");
+    expect(pause.textContent.trim()).toBe("");
+
+    await user.click(pause);
     expect(pauseSpy).toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: /play film/i }));
@@ -125,14 +132,15 @@ describe("Home video hero", () => {
     expect(screen.getByRole("button", { name: /play film/i })).toBeInTheDocument();
   });
 
-  it("falls back to a static panel with working CTAs when the film is unavailable", async () => {
+  it("falls back to the still end-card image when the film is unavailable", async () => {
     await renderHome();
     fireEvent.error(getVideo());
     const hero = getHero();
 
     expect(hero.querySelector("video")).toBeNull();
-    expect(within(hero).getByText(/film couldn.t load/i)).toBeInTheDocument();
-    expect(within(hero).queryByRole("button", { name: /(play|pause) film/i })).not.toBeInTheDocument();
-    expect(within(hero).getByRole("link", { name: /see the work/i })).toHaveAttribute("href", "/work");
+    const still = within(hero).getByRole("img", { name: homeHeroVideo.label });
+    expect(still).toHaveAttribute("src", homeHeroVideo.poster);
+    expect(still).toHaveClass("home-hero__video");
+    expect(within(hero).queryByRole("button")).not.toBeInTheDocument();
   });
 });
