@@ -1,4 +1,5 @@
-import { Plugs, Brain, Stack } from "@phosphor-icons/react";
+import { Plugs, Brain, Stack, Code, Rocket, Camera, ArrowRight } from "@phosphor-icons/react";
+import { Link } from "react-router-dom";
 import { profileImage } from "../../constants/constants";
 import { caseStudies, homeFaq, howItWorks, positioning, services } from "../../constants/siteOffer";
 import AiDemo from "../../components/Site/AiDemo";
@@ -6,7 +7,6 @@ import HomeVideoHero from "./HomeVideoHero";
 import {
   Faq,
   FinalCta,
-  Parallax,
   Reveal,
   Section,
   SectionHeader,
@@ -21,21 +21,25 @@ const Home = () => (
   <main className="site-page">
     <HomeVideoHero title={positioning.title} />
 
-    <Section tone="raised">
-      <div className="site-split">
-        <Parallax offset={30} className="site-split__media">
+    <section className="site-section engineer-intro" aria-labelledby="engineer-heading">
+      <div className="site-container engineer-intro__grid">
+        <div className="engineer-intro__portrait">
           <img src={profileImage} alt="Kofi Arhin" width="880" height="1100" loading="lazy" decoding="async" />
-        </Parallax>
-        <div>
-          <SectionHeader
-            eyebrow="Meet the engineer"
-            title="Building AI that works in the real world."
-            body="I'm Kofi Arhin, a full-stack software engineer building AI systems, agentic workflows and practical AI-powered products."
-          />
-          <SiteLink to="/about">More about me</SiteLink>
+        </div>
+        <div className="engineer-intro__copy">
+          <p className="site-eyebrow">Meet the engineer</p>
+          <h2 id="engineer-heading">Building <span>AI</span> that works in the real world.</h2>
+          <p className="site-lead">I'm Kofi Arhin, a full-stack software engineer building AI systems, agentic workflows and practical AI-powered products.</p>
+          <Link className="site-button site-button--primary" to="/about">More about me <ArrowRight size={18} aria-hidden="true" /></Link>
+          <ul className="engineer-intro__skills" aria-label="Areas of expertise">
+            <li><Code size={26} aria-hidden="true" />Full-stack (MERN)</li>
+            <li><Stack size={26} aria-hidden="true" />AI engineering &amp; agents</li>
+            <li><Rocket size={26} aria-hidden="true" />Product building</li>
+            <li><Camera size={26} aria-hidden="true" />Creator &amp; photographer</li>
+          </ul>
         </div>
       </div>
-    </Section>
+    </section>
 
     <section className="site-section ai-demo-strip" aria-labelledby="ai-demo-heading">
       <div className="site-container">

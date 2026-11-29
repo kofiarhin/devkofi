@@ -99,6 +99,14 @@ describe("Home", () => {
     expect(within(intro).getByRole("link", { name: "More about me" })).toHaveAttribute("href", "/about");
   });
 
+  it("shows four engineer capabilities and a primary About action", () => {
+    renderPage(Home);
+    const intro = sectionByHeading("Building AI that works in the real world.");
+    expect(within(intro).getByRole("list", { name: "Areas of expertise" })).toBeInTheDocument();
+    expect(within(intro).getAllByRole("listitem")).toHaveLength(4);
+    expect(within(intro).getByRole("link", { name: "More about me" })).toHaveClass("site-button--primary");
+  });
+
   it("features AI integration first, then the two mentorship services", () => {
     renderPage(Home);
     const services = within(sectionByHeading("Built for businesses first. Mentorship for developers.")).getAllByRole("article");
