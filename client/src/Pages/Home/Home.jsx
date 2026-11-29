@@ -1,15 +1,14 @@
 import { Link } from "react-router-dom";
-import { CheckCircle, Plugs, Brain, Stack } from "@phosphor-icons/react";
-import { profileImage, profileImageSecondary } from "../../constants/constants";
+import { Plugs, Brain, Stack } from "@phosphor-icons/react";
+import { profileImageSecondary } from "../../constants/constants";
 import { caseStudies, homeFaq, howItWorks, positioning, services } from "../../constants/siteOffer";
 import AiDemo from "../../components/Site/AiDemo";
+import HomeVideoHero from "./HomeVideoHero";
 import {
   BookCallButton,
   CalendlyLink,
   Faq,
   FinalCta,
-  FloatingPanels,
-  PageHero,
   Parallax,
   Reveal,
   Section,
@@ -19,25 +18,11 @@ import {
   Steps,
 } from "../../components/Site/Site";
 
-const heroPoints = ["AI integration for businesses", "1-on-1 AI engineering mentorship", "1-on-1 MERN stack mentorship"];
-
-const HeroPortrait = () => (
-  <figure className="site-portrait site-portrait--home">
-    <div className="site-portrait__backdrop" aria-hidden="true" />
-    <img src={profileImage} alt="Kofi Arhin, AI engineer and founder of DevKofi" width="880" height="1100" fetchPriority="high" />
-    <figcaption className="site-portrait__badge">
-      <span aria-hidden="true" />
-      Kofi Arhin · AI engineer
-    </figcaption>
-    <FloatingPanels />
-  </figure>
-);
-
 const serviceIcons = [Plugs, Brain, Stack];
 
 const Home = () => (
   <main className="site-page">
-    <PageHero
+    <HomeVideoHero
       eyebrow={positioning.eyebrow}
       title={
         <>
@@ -45,7 +30,6 @@ const Home = () => (
         </>
       }
       body={positioning.body}
-      aside={<HeroPortrait />}
     >
       <div className="site-actions">
         <BookCallButton />
@@ -54,15 +38,7 @@ const Home = () => (
         </Link>
         <CalendlyLink />
       </div>
-      <ul className="site-hero-points">
-        {heroPoints.map((point) => (
-          <li key={point}>
-            <CheckCircle size={18} weight="fill" aria-hidden="true" />
-            {point}
-          </li>
-        ))}
-      </ul>
-    </PageHero>
+    </HomeVideoHero>
 
     <section className="site-section ai-demo-strip" aria-labelledby="ai-demo-heading">
       <div className="site-container">

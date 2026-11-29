@@ -10,3 +10,15 @@ globalThis.IntersectionObserver = class IntersectionObserver {
   unobserve() {}
   disconnect() {}
 };
+
+// jsdom doesn't implement media playback; stub it so components that autoplay video render quietly.
+Object.defineProperty(HTMLMediaElement.prototype, 'play', {
+  configurable: true,
+  writable: true,
+  value: function play() { return Promise.resolve(); },
+});
+Object.defineProperty(HTMLMediaElement.prototype, 'pause', {
+  configurable: true,
+  writable: true,
+  value: function pause() {},
+});
