@@ -42,11 +42,12 @@ const blockAfter = (source, selector) => {
 };
 
 describe("Home", () => {
-  it("leads with the positioning and the free intro call", () => {
+  it("leads with a visually hidden positioning heading and no hero CTAs", () => {
     renderPage(Home);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("AI that works inside the systems you already run.");
-    expect(screen.getAllByRole("link", { name: "Book a free intro call" })[0]).toHaveAttribute("href", "/book-a-call");
-    expect(screen.getByRole("link", { name: "See the work" })).toHaveAttribute("href", "/work");
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading).toHaveTextContent("AI that works inside the systems you already run.");
+    expect(heading).toHaveClass("site-visually-hidden");
+    expect(screen.queryByRole("link", { name: "See the work" })).not.toBeInTheDocument();
   });
 
   it("leads with the Cloudinary hero film instead of the old portrait", () => {
@@ -55,19 +56,24 @@ describe("Home", () => {
     const film = screen.getByLabelText("DevKofi autonomous AI factory film");
     expect(film.tagName).toBe("VIDEO");
     expect(film.getAttribute("src")).toMatch(/^https:\/\/res\.cloudinary\.com\/dlsiabgiw\/video\/upload\/.+\.mp4$/);
-    expect(film).toHaveAttribute("width", "1280");
-    expect(film).toHaveAttribute("height", "720");
   });
 
-  it("reserves a 16:9 frame and shows the whole film without cropping or 100vw", () => {
-    const film = blockAfter(siteStyles, ".home-film");
+  it("fills the viewport below the nav with an uncropped, unstretched film and no frame chrome", () => {
     const hero = blockAfter(siteStyles, ".home-hero");
-    expect(film).not.toBe("");
     expect(hero).not.toBe("");
-    expect(blockAfter(film, "&__frame")).toMatch(/aspect-ratio:\s*16 \/ 9/);
-    expect(blockAfter(film, "&__video")).toMatch(/object-fit:\s*contain/);
-    expect(film).not.toContain("100vw");
+    expect(hero).toMatch(/width:\s*100%/);
+    expect(hero).toMatch(/height:\s*calc\(100svh - 73px\)/);
+    expect(blockAfter(hero, "@media (max-width: 1020px)")).toMatch(/height:\s*calc\(100svh - 65px\)/);
+    expect(hero).toMatch(/padding:\s*0/);
     expect(hero).not.toContain("100vw");
+    const video = blockAfter(hero, "&__video");
+    const frame = hero.replace(blockAfter(hero, "&__toggle"), "");
+    expect(frame).not.toMatch(/border-radius|border:\s*1px/);
+    expect(video).not.toMatch(/border|padding|radius/);
+    expect(video).toMatch(/width:\s*100%/);
+    expect(video).toMatch(/height:\s*100%/);
+    expect(video).toMatch(/object-fit:\s*contain/);
+    expect(siteStyles).not.toContain(".home-film");
   });
 
   it("follows the approved section order", () => {

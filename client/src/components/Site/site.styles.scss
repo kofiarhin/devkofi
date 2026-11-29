@@ -326,42 +326,23 @@
   }
 }
 
-// Homepage video-led hero (IDE-205)
+// Homepage full-bleed video hero (IDE-208): film only, full width, full
+// viewport height below the sticky header (72px + 1px border; 64px + 1px <=1020px).
+// object-fit: contain keeps the whole frame (edge text, progress bar) unstretched and
+// uncropped; the background matches the film so any letterboxing blends in.
 .home-hero {
-  padding-top: clamp(3rem, 8vw, 6.5rem);
-
-  &__grid {
-    display: grid;
-    gap: clamp(2.25rem, 5vw, 3.5rem);
-    align-items: center;
-
-    @media (min-width: 1024px) {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    }
-  }
-
-  &__copy,
-  &__media { min-width: 0; }
-
-  &__title {
-    font-size: clamp(2.6rem, 8vw, 4.75rem);
-
-    @media (min-width: 1024px) { font-size: clamp(3rem, 4.6vw, 4.75rem); }
-  }
-}
-
-.home-film {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 73px);
+  height: calc(100svh - 73px);
   margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #030703;
 
-  &__frame {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border: 1px solid rgba(148, 255, 43, 0.22);
-    border-radius: var(--radius-xl);
-    background: #030703;
-    box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.75), 0 0 0 6px rgba(148, 255, 43, 0.04);
+  @media (max-width: 1020px) {
+    height: calc(100vh - 65px);
+    height: calc(100svh - 65px);
   }
 
   &__video {
@@ -372,111 +353,25 @@
     background: #030703;
   }
 
-  &__fallback {
-    display: grid;
-    place-content: center;
-    gap: var(--space-2);
-    height: 100%;
-    padding: var(--space-5);
-    text-align: center;
-    background:
-      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 40px 40px,
-      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 40px 40px,
-      #030703;
-
-    p { margin: 0; }
-  }
-
-  &__fallback-brand {
-    font-size: clamp(1.8rem, 5vw, 3rem);
-    font-weight: 900;
-    letter-spacing: -0.04em;
-
-    span { color: var(--color-brand-accent); }
-  }
-
-  &__fallback-tagline { font-weight: 700; }
-
-  &__fallback-note {
-    color: var(--color-text-secondary);
-    font-size: 0.9rem;
-  }
-
-  &__caption {
-    margin-top: var(--space-4);
-    color: var(--color-text-secondary);
-    font-size: 0.92rem;
-    line-height: 1.6;
-
-    p { margin: var(--space-3) 0 0; }
-  }
-
-  &__bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
-  &__badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-
-    span {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--color-brand-accent);
-      box-shadow: 0 0 0 4px rgba(148, 255, 43, 0.18);
-    }
-  }
-
   &__toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 44px;
-    padding: 0.5rem 1.05rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.03);
+    position: absolute;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(3, 7, 3, 0.55);
     color: var(--color-text-primary);
-    font: inherit;
-    font-weight: 650;
     cursor: pointer;
-    transition: border-color var(--motion-fast) ease, background var(--motion-fast) ease;
+    opacity: 0.7;
+    transition: opacity var(--motion-fast) ease, background var(--motion-fast) ease;
 
-    &:hover { border-color: var(--color-brand-accent); background: rgba(148, 255, 43, 0.06); }
-    svg { color: var(--color-brand-accent); }
-  }
-
-  &__details {
-    margin-top: var(--space-3);
-
-    summary {
-      width: fit-content;
-      color: var(--color-brand-accent);
-      font-weight: 650;
-      cursor: pointer;
-    }
-
-    summary:focus-visible {
-      outline: 3px solid var(--color-brand-accent);
-      outline-offset: 3px;
-    }
-
-    ol {
-      margin: var(--space-3) 0 0;
-      padding-left: 1.25rem;
-
-      li + li { margin-top: 0.35rem; }
-    }
+    &:hover,
+    &:focus-visible { opacity: 1; background: rgba(3, 7, 3, 0.85); }
   }
 }
 
