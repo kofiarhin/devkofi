@@ -1,5 +1,5 @@
 import { Plugs, Brain, Stack } from "@phosphor-icons/react";
-import { profileImageSecondary } from "../../constants/constants";
+import { profileImage } from "../../constants/constants";
 import { caseStudies, homeFaq, howItWorks, positioning, services } from "../../constants/siteOffer";
 import AiDemo from "../../components/Site/AiDemo";
 import HomeVideoHero from "./HomeVideoHero";
@@ -20,6 +20,22 @@ const serviceIcons = [Plugs, Brain, Stack];
 const Home = () => (
   <main className="site-page">
     <HomeVideoHero title={positioning.title} />
+
+    <Section tone="raised">
+      <div className="site-split">
+        <Parallax offset={30} className="site-split__media">
+          <img src={profileImage} alt="Kofi Arhin" width="880" height="1100" loading="lazy" decoding="async" />
+        </Parallax>
+        <div>
+          <SectionHeader
+            eyebrow="Meet the engineer"
+            title="Building AI that works in the real world."
+            body="I'm Kofi Arhin, a full-stack software engineer building AI systems, agentic workflows and practical AI-powered products."
+          />
+          <SiteLink to="/about">More about me</SiteLink>
+        </div>
+      </div>
+    </Section>
 
     <section className="site-section ai-demo-strip" aria-labelledby="ai-demo-heading">
       <div className="site-container">
@@ -97,22 +113,6 @@ const Home = () => (
 
     <Section eyebrow="How it works" title="Three steps from first call to real progress.">
       <Steps steps={howItWorks} />
-    </Section>
-
-    <Section tone="raised">
-      <div className="site-split">
-        <Parallax offset={30} className="site-split__media">
-          <img src={profileImageSecondary} alt="Kofi Arhin" width="880" height="1100" loading="lazy" decoding="async" />
-        </Parallax>
-        <div>
-          <SectionHeader
-            eyebrow="About Kofi"
-            title="Software engineering discipline, applied to AI."
-            body="I'm a full-stack engineer who builds AI systems, agentic workflows and AI-native products. Models still need architecture, context, tools, permissions, verification and good interfaces around them. That surrounding engineering is what I do."
-          />
-          <SiteLink to="/about">More about me</SiteLink>
-        </div>
-      </div>
     </Section>
 
     <Section eyebrow="FAQ" title="Questions people ask first.">
