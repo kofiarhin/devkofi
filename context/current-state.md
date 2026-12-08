@@ -1,5 +1,10 @@
 # DevKofi Current State
 
+## Current checkpoint: IDE-254 About and Mentorship editorial heroes
+
+- About and Mentorship now use compact, responsive editorial heroes with the existing natural portrait asset. Mentorship booking and track links, curriculum, FAQ and homepage remain unchanged.
+- Mentorship regression: 17 targeted HomeShowcase/About tests passed, ESLint and Vite production build passed. Desktop/mobile visual verification remains pending owner preview. No merge or deployment authorized.
+
 ## Current checkpoint: IDE-208 full-bleed homepage video hero
 
 - Implemented on `claude/dazzling-cray-nq3ht0` (restarted from `main` `0386152` after IDE-205/PR #79 merged and deployed): the homepage hero is now the Cloudinary film alone, at full width and `100svh` minus the sticky header (73px desktop, 65px ≤1020px). No padding, border or radius. All hero copy, CTAs, captions and panels are removed visually. The `h1`, film summary and scene list stay as visually hidden text, and an icon-only pause/play button remains (WCAG 2.2.2).

@@ -163,6 +163,15 @@ describe("public pages", () => {
     expect(container.querySelector('a[href*="calendly.com"]')).toBeNull();
   });
 
+  it("presents a compact mentorship introduction with a natural portrait and working links", () => {
+    renderPage(Mentorship);
+    const hero = screen.getByRole("region", { name: "Build real software." });
+    expect(within(hero).getByText("AI engineering and the MERN stack.")).toBeInTheDocument();
+    expect(within(hero).getByRole("img", { name: "Kofi Arhin, mentor" })).toHaveAttribute("src", expect.stringContaining("ssklwevepeqd9j4abvgl.jpg"));
+    expect(within(hero).getByRole("link", { name: "Book a free intro call" })).toHaveAttribute("href", "/book-a-call");
+    expect(within(hero).getByRole("link", { name: "See what we cover" })).toHaveAttribute("href", "/mentorship#tracks");
+  });
+
   it("puts AI engineering and MERN mentorship on one page without prices", () => {
     renderPage(Mentorship);
     expect(document.getElementById("ai-engineering")).toHaveTextContent("AI engineering mentorship");

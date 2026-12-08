@@ -1,5 +1,5 @@
 import { Brain, Stack } from "@phosphor-icons/react";
-import { profileImageSecondary } from "../../constants/constants";
+import { profileImage } from "../../constants/constants";
 import { mentorshipFaq, mentorshipFit, mentorshipSteps, mentorshipTracks } from "../../constants/siteOffer";
 import {
   BookCallButton,
@@ -7,44 +7,35 @@ import {
   Checklist,
   Faq,
   FinalCta,
-  PageHero,
   Reveal,
   Section,
   SiteLink,
   Steps,
 } from "../../components/Site/Site";
 
+import "./mentorship.styles.scss";
+
 const trackIcons = { "ai-engineering": Brain, mern: Stack };
 
-const MentorshipPortrait = () => (
-  <figure className="site-portrait">
-    <div className="site-portrait__backdrop" aria-hidden="true" />
-    <img src={profileImageSecondary} alt="Kofi Arhin, mentor" width="880" height="1100" />
-    <figcaption className="site-portrait__badge">
-      <span aria-hidden="true" />
-      1-on-1 with Kofi
-    </figcaption>
-  </figure>
-);
-
 const Mentorship = () => (
-  <main className="site-page">
-    <PageHero
-      eyebrow="1-on-1 mentorship"
-      title={
-        <>
-          Learn to build real software <span className="site-gradient-text">with AI and the MERN stack.</span>
-        </>
-      }
-      body="Direct, project-based mentorship in AI engineering and the MERN stack. We work on real code with review, tests and shipping habits, so you build with AI tools while keeping your engineering judgement in control."
-      aside={<MentorshipPortrait />}
-    >
-      <div className="site-actions">
-        <BookCallButton />
-        <SiteLink to="/mentorship#tracks">See what we cover</SiteLink>
-        <CalendlyLink />
+  <main className="site-page mentorship-page">
+    <section className="site-container mentorship-hero" aria-labelledby="mentorship-title">
+      <div className="mentorship-hero__copy">
+        <p className="site-eyebrow">1-on-1 mentorship</p>
+        <h1 id="mentorship-title">Build real software.</h1>
+        <p className="mentorship-hero__subtitle">AI engineering and the MERN stack.</p>
+        <p className="site-lead">Direct, project-based mentorship in AI engineering and the MERN stack. We work on real code with review, tests and shipping habits, so you build with AI tools while keeping your engineering judgement in control.</p>
+        <div className="site-actions">
+          <BookCallButton />
+          <SiteLink to="/mentorship#tracks">See what we cover</SiteLink>
+          <CalendlyLink />
+        </div>
       </div>
-    </PageHero>
+      <figure className="mentorship-hero__portrait">
+        <img src={profileImage} alt="Kofi Arhin, mentor" width="880" height="1100" />
+        <figcaption>1-on-1 with Kofi</figcaption>
+      </figure>
+    </section>
 
     <Section eyebrow="Who it is for" title="Mentorship for builders.">
       <Reveal>
