@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-border-subtle) 72%, transparent);
+  border-bottom: 1px solid transparent; // Preserve the video hero header-height contract.
   background: color-mix(in srgb, var(--color-bg-primary) 82%, transparent);
   backdrop-filter: blur(24px) saturate(1.4);
 }

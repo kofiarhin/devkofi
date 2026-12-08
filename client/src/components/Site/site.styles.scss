@@ -5,7 +5,7 @@
   --site-accent: var(--color-brand-accent);
   --site-accent-soft: rgba(148, 255, 43, 0.12);
   --site-card: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
-  --site-card-border: rgba(255, 255, 255, 0.09);
+
   overflow-x: clip;
   position: relative;
 
@@ -238,7 +238,6 @@
     align-items: center;
     gap: 0.55rem;
     padding: 0.6rem 0.95rem;
-    border: 1px solid var(--site-card-border);
     border-radius: 999px;
     background: rgba(9, 9, 11, 0.85);
     backdrop-filter: blur(12px);
@@ -281,7 +280,6 @@
 .site-float-panel {
   position: absolute;
   padding: 0.65rem 0.85rem;
-  border: 1px solid rgba(148, 255, 43, 0.2);
   border-radius: var(--radius-md);
   background: rgba(9, 9, 11, 0.88);
   backdrop-filter: blur(14px);
@@ -406,12 +404,9 @@
 .site-card {
   position: relative;
   padding: clamp(1.4rem, 3vw, 2rem);
-  border: 1px solid var(--site-card-border);
   border-radius: var(--radius-lg);
   background: var(--site-card);
-  transition: border-color var(--motion-medium) ease, transform var(--motion-medium) var(--ease-standard);
-
-  &:hover { border-color: rgba(148, 255, 43, 0.35); }
+  transition: transform var(--motion-medium) var(--ease-standard);
 
   h3 {
     margin: 0 0 var(--space-3);
@@ -492,13 +487,11 @@
   &__item {
     position: relative;
     padding: clamp(1.4rem, 3vw, 2rem);
-    border: 1px solid var(--site-card-border);
     border-radius: var(--radius-lg);
     background: var(--site-card);
-    transition: border-color var(--motion-medium) ease, transform var(--motion-medium) var(--ease-standard);
+    transition: transform var(--motion-medium) var(--ease-standard);
 
     &:hover {
-      border-color: rgba(148, 255, 43, 0.35);
       transform: translateY(-4px);
     }
 
@@ -543,7 +536,6 @@
 
   &--featured {
     padding: clamp(1.8rem, 4vw, 3rem);
-    border-color: rgba(148, 255, 43, 0.3);
     background:
       radial-gradient(120% 80% at 100% 0%, rgba(148, 255, 43, 0.14), transparent 55%),
       var(--site-card);
@@ -585,7 +577,6 @@
   &__item {
     position: relative;
     padding: clamp(1.4rem, 3vw, 2rem);
-    border: 1px solid var(--site-card-border);
     border-radius: var(--radius-lg);
     background: var(--site-card);
 
@@ -623,12 +614,11 @@
   &__card {
     position: relative;
     overflow: hidden;
-    border: 1px solid var(--site-card-border);
     border-radius: var(--radius-xl);
     background: var(--site-card);
     box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
     cursor: pointer;
-    transition: transform var(--motion-medium) var(--ease-cinematic), box-shadow var(--motion-medium) ease, border-color var(--motion-medium) ease;
+    transition: transform var(--motion-medium) var(--ease-cinematic), box-shadow var(--motion-medium) ease;
     text-decoration: none;
     color: inherit;
     display: block;
@@ -636,7 +626,6 @@
     &:hover {
       transform: translateY(-6px) scale(1.015);
       box-shadow: 0 40px 100px -20px rgba(148, 255, 43, 0.15), 0 30px 80px -20px rgba(0, 0, 0, 0.6);
-      border-color: rgba(148, 255, 43, 0.3);
     }
   }
 
@@ -727,7 +716,6 @@
 // ----------------------------------------------------------------
 .site-case {
   overflow: hidden;
-  border: 1px solid var(--site-card-border);
   border-radius: var(--radius-lg);
   background: var(--site-card);
   scroll-margin-top: 96px;
@@ -785,9 +773,9 @@
   &--teaser {
     display: flex;
     flex-direction: column;
-    transition: border-color var(--motion-medium) ease, transform var(--motion-medium) var(--ease-standard);
+    transition: transform var(--motion-medium) var(--ease-standard);
 
-    &:hover { border-color: rgba(148, 255, 43, 0.35); transform: translateY(-4px); }
+    &:hover { transform: translateY(-4px); }
   }
 
   &--full {
@@ -810,11 +798,6 @@
     display: grid;
     gap: var(--space-4);
     margin: 0 0 var(--space-5);
-
-    div {
-      padding-left: var(--space-4);
-      border-left: 2px solid rgba(148, 255, 43, 0.35);
-    }
 
     dt {
       margin-bottom: 0.2rem;
@@ -840,7 +823,7 @@
 
   li {
     padding: 0.3rem 0.7rem;
-    border: 1px solid var(--color-border-strong);
+    background: var(--site-card);
     border-radius: 999px;
     color: var(--color-text-secondary);
     font-size: 0.82rem;
@@ -852,11 +835,10 @@
 // ----------------------------------------------------------------
 .site-faq {
   max-width: 860px;
-  border-top: 1px solid var(--site-card-border);
+  display: grid;
+  gap: var(--space-2);
 
   &__item {
-    border-bottom: 1px solid var(--site-card-border);
-
     h3 { margin: 0; font-size: inherit; }
 
     button {
@@ -894,7 +876,6 @@
     overflow: hidden;
     isolation: isolate;
     padding: clamp(2.5rem, 7vw, 5rem) clamp(1.4rem, 5vw, 4rem);
-    border: 1px solid rgba(148, 255, 43, 0.28);
     border-radius: var(--radius-xl);
     background: linear-gradient(180deg, rgba(148, 255, 43, 0.06), rgba(255, 255, 255, 0.015));
     text-align: center;
@@ -944,7 +925,6 @@
 .ai-demo {
   position: relative;
   padding: clamp(1rem, 2.5vw, 1.4rem);
-  border: 1px solid rgba(148, 255, 43, 0.25);
   border-radius: var(--radius-xl);
   background:
     radial-gradient(80% 60% at 0% 0%, rgba(148, 255, 43, 0.1), transparent 60%),
@@ -994,7 +974,6 @@
     gap: var(--space-4);
     min-height: 330px;
     padding: clamp(1rem, 3vw, 1.5rem);
-    border: 1px solid var(--site-card-border);
     border-radius: var(--radius-lg);
     background: rgba(0, 0, 0, 0.35);
     font-size: 0.95rem;
@@ -1055,7 +1034,6 @@
     align-items: flex-start;
     gap: 0.6rem;
     padding: var(--space-4);
-    border: 1px solid rgba(148, 255, 43, 0.35);
     border-radius: var(--radius-md);
     background: rgba(148, 255, 43, 0.08);
     color: var(--color-text-primary);
@@ -1096,7 +1074,6 @@
     aspect-ratio: 4 / 5;
     object-fit: cover;
     border-radius: var(--radius-xl);
-    border: 1px solid var(--site-card-border);
   }
 
   .site-section-header { margin-bottom: var(--space-4); }
@@ -1113,7 +1090,7 @@
 
   li {
     padding: 0.5rem 0.95rem;
-    border: 1px solid var(--color-border-strong);
+    background: var(--site-card);
     border-radius: 999px;
     font-weight: 600;
     font-size: 0.92rem;
@@ -1186,7 +1163,6 @@
       aspect-ratio: 4 / 5;
       object-fit: cover;
       border-radius: 28px;
-      border: 1px solid rgba(255, 255, 255, .25);
     }
   }
 
@@ -1220,7 +1196,6 @@
     }
     @media (min-width: 1200px) {
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      li + li { border-left: 1px solid var(--site-card-border); padding-left: .75rem; }
     }
   }
 }
