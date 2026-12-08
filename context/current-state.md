@@ -1,6 +1,8 @@
 # DevKofi Current State
 
-## Current checkpoint: IDE-254 About and Mentorship editorial heroes
+## Current checkpoint: IDE-254 About, Mentorship and public-site styling
+
+- Removed decorative section dividers and card outlines across shared public-site styles, About, Mentorship, Blog, booking layout, header and footer; retained interactive control borders and focus indicators. Frontend suite 203/203, ESLint and production build passed. Owner visual review pending; not merged or deployed.
 
 - About and Mentorship now use compact, responsive editorial heroes with the existing natural portrait asset. Mentorship booking and track links, curriculum, FAQ and homepage remain unchanged.
 - Mentorship regression: 17 targeted HomeShowcase/About tests passed, ESLint and Vite production build passed. Desktop/mobile visual verification remains pending owner preview. No merge or deployment authorized.

@@ -29,7 +29,6 @@ $text-muted: #8b929f;
     linear-gradient(180deg, rgba(9, 9, 11, 0.94) 0%, $bg-strong 100%),
     $bg-dark;
   color: $text;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding: clamp(2.5rem, 7vw, 5rem) 1rem 1.2rem;
 
   &::before {
@@ -57,14 +56,11 @@ $text-muted: #8b929f;
   gap: 1.15rem;
   align-items: end;
   padding: clamp(1.1rem, 4vw, 1.65rem);
-  border: 1px solid $border;
   border-radius: 18px;
   background:
     linear-gradient(135deg, rgba(163, 230, 53, 0.1), rgba(255, 255, 255, 0.025) 42%),
     rgba(18, 18, 20, 0.78);
-  box-shadow:
-    0 28px 70px -46px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 28px 70px -46px rgba(0, 0, 0, 0.92);
   backdrop-filter: blur(14px);
 }
 
@@ -74,7 +70,6 @@ $text-muted: #8b929f;
   align-items: center;
   gap: 0.52rem;
   padding: 0.4rem 0.76rem;
-  border: 1px solid $border-strong;
   border-radius: 999px;
   color: $primary;
   background: rgba(163, 230, 53, 0.075);
@@ -238,7 +233,6 @@ $text-muted: #8b929f;
 
 .footer-column {
   padding-top: 1rem;
-  border-top: 1px solid $border;
 }
 
 .column-title {
@@ -290,7 +284,6 @@ $text-muted: #8b929f;
   gap: 1rem;
   align-items: center;
   padding-top: 1.15rem;
-  border-top: 1px solid $border;
 }
 
 .footer-mark {

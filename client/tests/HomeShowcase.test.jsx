@@ -41,6 +41,18 @@ const blockAfter = (source, selector) => {
   return "";
 };
 
+describe("public page decorative borders", () => {
+  it("uses spacing and surfaces instead of visible section and card outlines", () => {
+    const readStyles = (relativePath) => fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), relativePath), "utf-8");
+    const visibleBorder = /border(?:-block|-top|-bottom|-left|-right)?:\s*[1-9]\d*px\s+solid/;
+    expect(blockAfter(siteStyles, ".site-card")).not.toMatch(visibleBorder);
+    expect(blockAfter(siteStyles, ".site-final-cta")).not.toMatch(visibleBorder);
+    expect(blockAfter(siteStyles, ".site-faq")).not.toMatch(visibleBorder);
+    expect(readStyles("../src/Pages/Mentorship/mentorship.styles.scss")).not.toMatch(visibleBorder);
+    expect(readStyles("../src/Pages/About/about.styles.scss")).not.toMatch(visibleBorder);
+  });
+});
+
 describe("Home", () => {
   it("leads with a visually hidden positioning heading and no hero CTAs", () => {
     renderPage(Home);
