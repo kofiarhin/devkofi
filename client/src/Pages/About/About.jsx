@@ -1,92 +1,58 @@
-import { GithubLogo, LinkedinLogo, XLogo, YoutubeLogo } from "@phosphor-icons/react";
-import { profileImage, profileImageSecondary } from "../../constants/constants";
-import { aboutCopy, engineeringProcess } from "../../constants/siteOffer";
-import { BookCallButton, FinalCta, PageHero, Parallax, Reveal, Section, SectionHeader, SiteLink } from "../../components/Site/Site";
+import { ArrowRight, Code, StackSimple, Users } from "@phosphor-icons/react";
+import { Link } from "react-router-dom";
+import { profileImage } from "../../constants/constants";
+import { BookCallButton, SiteLink } from "../../components/Site/Site";
+import "./about.styles.scss";
 
-const socialLinks = [
-  { label: "GitHub", href: "https://github.com/kofiarhin", icon: GithubLogo },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/kofi-arhin", icon: LinkedinLogo },
-  { label: "X", href: "https://x.com/kwofiArhin", icon: XLogo },
-  { label: "YouTube", href: "https://www.youtube.com/@devkofi", icon: YoutubeLogo },
+const capabilities = [
+  { icon: Code, title: "Full-stack engineering", description: "I design and build end-to-end software systems across frontend, backend, APIs and deployment." },
+  { icon: StackSimple, title: "AI systems", description: "I build and integrate AI into real products, including agentic workflows and AI-native features that solve practical problems." },
+  { icon: Users, title: "1-on-1 mentorship", description: "I work with developers 1-on-1 to sharpen their skills, build confidence and ship high-quality projects." },
 ];
 
-const AboutPortrait = () => (
-  <figure className="site-portrait">
-    <div className="site-portrait__backdrop" aria-hidden="true" />
-    <img src={profileImage} alt="Kofi Arhin, founder of DevKofi" width="880" height="1100" />
-    <figcaption className="site-portrait__badge">
-      <span aria-hidden="true" />
-      Kofi Arhin
-    </figcaption>
-  </figure>
-);
-
 const About = () => (
-  <main className="site-page">
-    <PageHero
-      eyebrow="About"
-      title={
-        <>
-          Software engineering discipline, <span className="site-gradient-text">applied to AI.</span>
-        </>
-      }
-      body={aboutCopy.intro}
-      aside={<AboutPortrait />}
-    >
-      <div className="site-actions">
-        <BookCallButton />
-        <SiteLink to="/work">See the work</SiteLink>
-      </div>
-    </PageHero>
-
-    <Section>
-      <div className="site-split">
-        <Parallax offset={30} className="site-split__media">
-          <img src={profileImageSecondary} alt="Kofi Arhin at work" width="880" height="1100" loading="lazy" decoding="async" />
-        </Parallax>
-        <div>
-          <SectionHeader eyebrow="The shift" title="From full-stack delivery to AI systems engineering." />
-          <Reveal>
-            <p>{aboutCopy.shift}</p>
-            <p>{aboutCopy.mentoring}</p>
-          </Reveal>
+  <main className="about-redesign">
+    <section className="about-redesign__hero" aria-labelledby="about-title">
+      <div className="about-redesign__intro">
+        <p className="about-redesign__eyebrow">About me</p>
+        <h1 id="about-title">Hi, I’m Kofi.</h1>
+        <p className="about-redesign__subtitle">Full-stack engineer. <span>AI builder.</span></p>
+        <p className="about-redesign__lead">I build dependable software and AI systems that solve real problems.</p>
+        <div className="about-redesign__actions">
+          <Link className="site-button site-button--primary" to="/work">
+            Explore my work <ArrowRight size={18} weight="bold" aria-hidden="true" />
+          </Link>
+          <SiteLink to="/book-a-call">Book a call</SiteLink>
         </div>
       </div>
-    </Section>
+      <figure className="about-redesign__portrait">
+        <img src={profileImage} alt="Kofi Arhin, software engineer" width="880" height="1100" />
+        <figcaption>Kofi Arhin · Software Engineer</figcaption>
+      </figure>
+    </section>
 
-    <Section
-      tone="raised"
-      eyebrow="How I work"
-      title="The process stays engineering-led."
-      body="I treat AI as a powerful component inside a wider software system. The work starts with the problem and ends with verification, not with a prompt."
-    >
-      <Reveal as="ol" className="site-process">
-        {engineeringProcess.map((step, index) => (
-          <li key={step}>
-            <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-            {step}
-          </li>
-        ))}
-      </Reveal>
-    </Section>
+    <section className="about-redesign__story" aria-labelledby="about-story">
+      <h2 id="about-story">Engineering first.<br />AI with purpose.</h2>
+      <div>
+        <p>I’m a software engineer focused on building reliable software systems and practical AI solutions. I work across the stack—from design and implementation to deployment and iteration—turning ideas into products that are useful, maintainable and ready for the real world.</p>
+        <p>I also mentor developers 1-on-1, sharing the habits, tools and thinking that lead to lasting growth.</p>
+      </div>
+    </section>
 
-    <Section eyebrow="Engineering philosophy" title="AI isn't the whole system." body={aboutCopy.philosophy}>
-      <Reveal as="ul" className="site-tags" aria-label="Find Kofi online">
-        {socialLinks.map(({ label, href, icon: Icon }) => (
-          <li key={label}>
-            <a className="site-link" href={href} target="_blank" rel="noreferrer">
-              <Icon size={16} weight="fill" aria-hidden="true" />
-              {label}
-            </a>
-          </li>
-        ))}
-      </Reveal>
-    </Section>
+    <section className="about-redesign__capabilities" aria-label="My capabilities">
+      {capabilities.map(({ icon: Icon, title, description }) => (
+        <article key={title} className="about-redesign__card">
+          <div className="about-redesign__icon"><Icon size={28} aria-hidden="true" /></div>
+          <h3>{title}</h3>
+          <p>{description}</p>
+        </article>
+      ))}
+    </section>
 
-    <FinalCta
-      title="Let's work together."
-      body="Whether you want AI integrated into your business systems or 1-on-1 mentorship, it starts with a free intro call."
-    />
+    <section className="about-redesign__contact" aria-labelledby="about-contact">
+      <h2 id="about-contact">Let’s build something that works.</h2>
+      <BookCallButton />
+    </section>
   </main>
 );
 
