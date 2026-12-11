@@ -38,6 +38,18 @@ const openOutreach = async (page) => {
 
 const rowFor = (page, name) => page.getByRole('row').filter({ hasText: name });
 
+test('disabled capability hides Outreach and preserves existing admin tabs', async ({ page }) => {
+  await page.route('**/api/admin/outreach/status', (route) =>
+    route.fulfill({ json: { enabled: false } }));
+  const checked = page.waitForResponse('**/api/admin/outreach/status');
+  await login(page);
+  await checked;
+  await expect(page.getByRole('tab', { name: 'Bookings' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Contact Messages' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Newsletter Subscribers' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Outreach' })).toHaveCount(0);
+});
+
 test('denied access leaks no outreach data', async ({ page, request }, testInfo) => {
   for (const url of ['/api/admin/outreach/companies', '/api/admin/outreach/companies/northwind.example/conversation', '/api/admin/outreach/export/csv']) {
     const res = await request.get(`${API}${url}`);

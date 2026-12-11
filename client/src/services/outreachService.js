@@ -2,6 +2,8 @@ import api from '../lib/api';
 
 const BASE = '/api/admin/outreach';
 
+export const getOutreachStatus = async () => (await api.get(`${BASE}/status`)).data?.enabled === true;
+
 export const getOutreachCompanies = (params = {}) => api.get(`${BASE}/companies`, { params });
 
 export const getOutreachCompany = (companyId) => api.get(`${BASE}/companies/${encodeURIComponent(companyId)}`);

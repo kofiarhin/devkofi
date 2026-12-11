@@ -39,6 +39,7 @@ module.exports = defineConfig({
       env: {
         ...env,
         NODE_ENV: 'development',
+        OUTREACH_ADMIN_ENABLED: 'true',
         PORT: String(API_PORT),
         JWT_SECRET: 'synthetic-e2e-jwt-secret',
         // The flows log in once per test across two viewports; keep the limiter on but above that count.

@@ -1,3 +1,5 @@
+process.env.OUTREACH_ADMIN_ENABLED = 'true';
+
 const path = require('path');
 const request = require('supertest');
 const mongoose = require('mongoose');
