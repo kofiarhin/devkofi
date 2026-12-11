@@ -1,6 +1,8 @@
 // Pure, in-memory migration/rollback planning for IDE-262 legacy -> outreach cutover.
 // No DB access, no side effects. Operates on plain arrays of plain objects only.
 
+const { collectReceiptLinks, projectLegacyContact } = require('./outreachLegacyReceiptLinks');
+
 const ALLOWLISTED_COLLECTIONS = Object.freeze({
   prospects: 'outreach_prospects',
   suppression: 'outreach_suppression',
@@ -38,8 +40,10 @@ function normalizeCompanyRecord(doc) {
     : doc.domain
       ? [doc.domain]
       : [];
+  const contact = projectLegacyContact(doc);
   return {
     ...doc,
+    ...(contact ? { contact } : {}),
     _id: doc._id,
     name: doc.name,
     domains,
@@ -71,10 +75,18 @@ function normalizeActionRecord(doc) {
   };
 }
 
-function normalizeRecord(sourceKey, doc) {
+function normalizeRecord(sourceKey, doc, links) {
   if (sourceKey === 'companies') return normalizeCompanyRecord(doc);
-  if (sourceKey === 'outreach_actions') return normalizeActionRecord(doc);
-  return { ...doc };
+  if (sourceKey !== 'outreach_actions') return { ...doc };
+  const action = normalizeActionRecord(doc);
+  const link = action.status === 'SENT' && links.get(action.gmail?.messageId);
+  if (!link) return action;
+  if (link.key !== doc._id) return { ...action, receiptAliasOf: link.key };
+  return { ...action,
+    ...(action.companyId && action.companyId !== link.companyId ? { legacyCompanyId: action.companyId } : {}),
+    companyId: link.companyId,
+    ...(action.mailbox || link.mailbox ? { mailbox: (action.mailbox || link.mailbox).trim().toLowerCase() } : {}),
+  };
 }
 
 // sourceCollections: { <legacyKey>: Array<doc> } keyed by ALLOWLISTED_COLLECTIONS keys.
@@ -100,6 +112,9 @@ function planMigration(sourceCollections, destinationCollections = {}) {
       return { ok: false, reason: 'in_flight_or_unknown_action', details: { id: doc._id, status: normalized.status } };
     }
   }
+
+  const links = collectReceiptLinks(sourceCollections.companies || [], actionDocs, normalizeActionRecord);
+  if (!links.ok) return links;
 
   const controlDocs = sourceCollections.control || [];
   const destControlDocs = destinationCollections.outreach_control || [];
@@ -133,7 +148,7 @@ function planMigration(sourceCollections, destinationCollections = {}) {
       }
       seenInBatch.add(doc._id);
 
-      const normalized = normalizeRecord(sourceKey, doc);
+      const normalized = normalizeRecord(sourceKey, doc, links.byReceipt);
       const existing = destById.get(doc._id);
       if (existing) {
         if (deepEqual(existing, normalized)) {

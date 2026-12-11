@@ -271,3 +271,38 @@ test('rollback also blocks a reserved intent, even if it is not yet SENDING', ()
   expect(planRollback({ paused: true, actions: [{ _id: 'reserved', state: 'INTENT' }] }))
     .toMatchObject({ ok: false, reason: 'ambiguous_receipts_block_rollback' });
 });
+
+test('uses saved CRM links to connect historical mail and retains alternate reservation keys', () => {
+  const company = { _id: 'orchid.example', name: 'Orchid', domain: 'orchid.example',
+    crm: { evidence: { initialActionId: 'key:primary', publicMailbox: 'INFO@orchid.example',
+      contactSource: 'https://orchid.example/contact', verificationStatus: 'do_not_mail', verificationSubstatus: 'role_based' } } };
+  const common = { state: 'SENT', gmailMessageId: 'receipt-1', gmailThreadId: 'thread-1' };
+  const result = planMigration({ companies: [company], outreach_actions: [
+    { ...common, _id: 'key:primary', companyId: 'legacy:orchid' },
+    { ...common, _id: 'key:alternate', companyId: 'orchid.example' },
+  ] });
+  expect(result.ok).toBe(true);
+  expect(result.plan.outreach_actions.insert).toEqual([
+    expect.objectContaining({ _id: 'key:primary', companyId: 'orchid.example', legacyCompanyId: 'legacy:orchid',
+      mailbox: 'info@orchid.example', gmail: { messageId: 'receipt-1', threadId: 'thread-1' } }),
+    expect.objectContaining({ _id: 'key:alternate', receiptAliasOf: 'key:primary' }),
+  ]);
+  expect(result.plan.outreach_companies.insert[0].contact).toMatchObject({
+    mailbox: 'info@orchid.example', verification: 'role_only_accepted',
+  });
+});
+
+test('refuses conflicting company ownership instead of guessing', () => {
+  const company = (_id, initialActionId) => ({ _id, crm: { evidence: { initialActionId } } });
+  expect(planMigration({ companies: [company('a.example', 'a'), company('b.example', 'b')], outreach_actions: [
+    { _id: 'a', state: 'SENT', gmailMessageId: 'same-receipt' },
+    { _id: 'b', state: 'SENT', gmailMessageId: 'same-receipt' },
+  ] })).toEqual({ ok: false, reason: 'legacy_company_receipt_conflict' });
+});
+
+test('does not treat a timeout or missing publication evidence as eligible', () => {
+  const doc = (verificationStatus, contactSource) => ({ _id: 'orchid.example',
+    crm: { evidence: { publicMailbox: 'info@orchid.example', verificationStatus, contactSource } } });
+  expect(normalizeCompanyRecord(doc('TIMEOUT_NO_VERDICT', 'https://orchid.example')).contact.verification).toBe('unchecked');
+  expect(normalizeCompanyRecord(doc('valid', '')).contact.verification).toBe('unchecked');
+});

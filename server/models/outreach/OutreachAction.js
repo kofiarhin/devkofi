@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const outreachActionSchema = new mongoose.Schema(
   {
     _id: { type: String, required: true },
+    receiptAliasOf: { type: String, default: undefined },
     companyId: { type: String, required: true, index: true },
     type: {
       type: String,

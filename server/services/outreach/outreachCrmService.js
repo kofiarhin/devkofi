@@ -131,7 +131,7 @@ const evaluateCompanies = async ({ view = 'active', search, status }) => {
   const suppressions = await loadSuppressions();
   const companies = await OutreachCompany.find(buildCompanyQuery(search)).lean();
   const actions = groupActions(
-    await OutreachAction.find({ companyId: { $in: companies.map((c) => c._id) } }).lean()
+    await OutreachAction.find({ companyId: { $in: companies.map((c) => c._id) }, receiptAliasOf: { $exists: false } }).lean()
   );
 
   const rows = companies
@@ -170,7 +170,7 @@ const loadCompanyWithState = async (companyId) => {
   const company = await OutreachCompany.findById(companyId).lean();
   if (!company) return null;
   const [actions, suppressions] = await Promise.all([
-    OutreachAction.find({ companyId }).sort({ occurredAt: 1 }).lean(),
+    OutreachAction.find({ companyId, receiptAliasOf: { $exists: false } }).sort({ occurredAt: 1 }).lean(),
     loadSuppressions(),
   ]);
   return { company, actions, state: deriveCompanyState(company, actions, suppressions) };

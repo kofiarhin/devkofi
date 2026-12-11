@@ -5,6 +5,7 @@ const { ALLOWLISTED_COLLECTIONS, planMigration, planRollback } =
   require('../services/outreach/outreachMigrationPlan');
 const { filterDiscoveryCandidates, sendWithGate } = require('../services/outreach/outreachSendGate');
 const { previewOutreachSlot } = require('../services/outreach/outreachRunnerPreflight');
+const { loadCompanyWithState } = require('../services/outreach/outreachCrmService');
 const { blockCompany } = require('../services/outreach/outreachSuppressionService');
 
 const uri = process.env.OUTREACH_REHEARSAL_URI;
@@ -40,13 +41,15 @@ rehearsal('isolated outreach migration using MongoDB', () => {
     const fixtures = {
       prospects: [{ _id: 'p1', companyId: id, email: mail }],
       suppression: [{ _id: 'opt1', scope: 'mailbox', value: 'hello@opted.example', reason: 'opt_out' }],
-      companies: [{ _id: id, name: 'Orchid', domain: id, aliases: ['orchid trading'], crm: { evidence: { lastAction: key } } }],
+      companies: [{ _id: id, name: 'Orchid', domain: id, aliases: ['orchid trading'], crm: { evidence: { lastAction: key, initialActionId: key, publicMailbox: mail } } }],
       opportunities: [{ _id: 'opp1', companyId: id }],
       control: [{ _id: 'WF-0065', operatorEnabled: false, liveEnabled: false, scheduleEnabled: false }],
       identity_claims: [{ _id: id, actionId: key }],
       runs: [{ _id: 'r1', remainingFreeCredits: 85 }],
-      outreach_actions: [{ _id: key, companyId: id, state: 'SENT', to: mail, gmailMessageId: 'fake1',
-        gmailThreadId: 'fake-thread1', sentAt: new Date('2026-12-01T09:00:00Z') }],
+      outreach_actions: [{ _id: key, companyId: 'legacy:orchid', state: 'SENT', to: mail, gmailMessageId: 'fake1',
+        gmailThreadId: 'fake-thread1', sentAt: new Date('2026-12-01T09:00:00Z') },
+        { _id: 'WF-0065:legacy-receipt-alias', companyId: id, state: 'SENT', to: mail,
+          gmailMessageId: 'fake1', gmailThreadId: 'fake-thread1', sentAt: new Date('2026-12-01T09:00:00Z') }],
     };
     const names = Object.keys(ALLOWLISTED_COLLECTIONS);
     const mapped = Object.values(ALLOWLISTED_COLLECTIONS);
@@ -72,6 +75,11 @@ rehearsal('isolated outreach migration using MongoDB', () => {
     expect(initialTarget.outreach_identity_claims[0].actionId).toBe(key);
     expect(initialTarget.outreach_runs[0].remainingFreeCredits).toBe(85);
     expect(initialTarget.outreach_actions[0].gmail).toEqual({ messageId: 'fake1', threadId: 'fake-thread1' });
+    const view = await loadCompanyWithState(id);
+    expect(view.actions.map((item) => item._id)).toEqual([key]);
+    expect(view.state.statusLabel).toMatch(/Contacted/);
+    expect(initialTarget.outreach_actions).toHaveLength(2);
+    expect(initialTarget.outreach_actions.find((item) => item.receiptAliasOf)).toMatchObject({ receiptAliasOf: key });
     const repeat = planMigration(original, initialTarget);
     expect(repeat.ok).toBe(true);
     expect(Object.values(repeat.counts).every((c) => c.insert === 0)).toBe(true);
