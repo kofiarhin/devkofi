@@ -4,6 +4,7 @@ const { preflightCutover, applyForwardInsert } = require('../services/outreach/o
 const { ALLOWLISTED_COLLECTIONS, planMigration, planRollback } =
   require('../services/outreach/outreachMigrationPlan');
 const { filterDiscoveryCandidates, sendWithGate } = require('../services/outreach/outreachSendGate');
+const { previewOutreachSlot } = require('../services/outreach/outreachRunnerPreflight');
 const { blockCompany } = require('../services/outreach/outreachSuppressionService');
 
 const uri = process.env.OUTREACH_REHEARSAL_URI;
@@ -84,6 +85,24 @@ rehearsal('isolated outreach migration using MongoDB', () => {
     const alias = { companyId: 'alternate.example', name: 'Orchid Trading', mailbox: 'hi@alternate.example' };
     expect((await filterDiscoveryCandidates([alias])).eligible).toEqual([]);
     expect(send).not.toHaveBeenCalled();
+
+    const args = { db: destination, expectedDatabase: destination.databaseName };
+    const morning = {
+      ...args, slot: '09:00',
+      candidates: [{ candidate: alias, actionKey: 'WF-0065:alias:initial' },
+        { candidate: { companyId: 'other.example', mailbox: 'hello@other.example' }, actionKey: key }],
+    };
+    expect(await previewOutreachSlot(morning)).toMatchObject({ ok: false, reason: 'outreach_paused', sent: 0 });
+    await destination.collection('outreach_control').updateOne({ _id: 'WF-0065' }, { $set: {
+      operatorEnabled: true, liveEnabled: true, scheduleEnabled: true,
+    } });
+    expect(await previewOutreachSlot({ ...morning, db: source })).toMatchObject({ ok: false, reason: 'wrong_database' });
+    expect(await previewOutreachSlot(morning)).toEqual({ ok: true, sent: 0, blocked: 1, alreadyReserved: 1, eligible: 0 });
+    expect(await previewOutreachSlot({ ...args, slot: '16:00', actionKeys: [key, 'WF-0065:missing'] }))
+      .toEqual({ ok: true, sent: 0, checked: 1, held: 1 });
+    await destination.collection('outreach_control').updateOne({ _id: 'WF-0065' }, { $set: {
+      operatorEnabled: false, liveEnabled: false, scheduleEnabled: false,
+    } });
 
     const added = { _id: 'post-switch-receipt', companyId: 'other.example', direction: 'outbound',
       status: 'SENT', gmail: { messageId: 'fake2', threadId: 'fake-thread2' } };
