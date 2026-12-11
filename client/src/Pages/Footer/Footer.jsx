@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarCheck, EnvelopeSimple, GithubLogo, LinkedinLogo, StackSimple, XLogo, YoutubeLogo } from "@phosphor-icons/react";
 import { BOOK_CALL_LABEL, BOOK_CALL_PATH } from "../../constants/booking";
+import { PUBLIC_CONTACT_EMAIL } from "../../constants/contact";
 import { primaryNavItems } from "../../constants/navigation";
 import "./footer.styles.scss";
 
@@ -39,7 +40,7 @@ const Footer = () => {
           <div className="footer-brand">
             <Link to="/" className="footer-logo" aria-label="DevKofi">Dev<span>Kofi</span></Link>
             <p className="footer-tagline">Kofi Arhin: AI integration into existing systems for businesses, plus 1-on-1 AI engineering and MERN stack mentorship.</p>
-            <a className="footer-email" href="mailto:kofiarhin69@gmail.com"><EnvelopeSimple size={18} weight="duotone" aria-hidden="true" />kofiarhin69@gmail.com</a>
+            <a className="footer-email" href={`mailto:${PUBLIC_CONTACT_EMAIL}`}><EnvelopeSimple size={18} weight="duotone" aria-hidden="true" />{PUBLIC_CONTACT_EMAIL}</a>
           </div>
 
           <div className="footer-links-grid">
