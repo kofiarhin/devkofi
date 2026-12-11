@@ -17,6 +17,7 @@ const {
   exportNewsletterSubscribersJson,
   exportNewsletterSubscribersCsv,
 } = require('../controllers/adminDashboardController');
+const outreach = require('../controllers/adminOutreachController');
 const requireAdminAuth = require('../middleware/requireAdminAuth');
 const { loginRateLimit } = require('../config/env');
 
@@ -50,5 +51,15 @@ router.patch('/newsletter-subscribers/:subscriberId', requireAdminAuth, updateNe
 router.delete('/newsletter-subscribers/:subscriberId', requireAdminAuth, deleteNewsletterSubscriber);
 router.get('/newsletter/export/csv', requireAdminAuth, exportNewsletterSubscribersCsv);
 router.get('/newsletter/export/json', requireAdminAuth, exportNewsletterSubscribersJson);
+
+router.get('/outreach/companies', requireAdminAuth, outreach.listCompanies);
+router.post('/outreach/companies', requireAdminAuth, outreach.postCompany);
+router.get('/outreach/companies/:companyId', requireAdminAuth, outreach.getCompany);
+router.patch('/outreach/companies/:companyId', requireAdminAuth, outreach.patchCompany);
+router.get('/outreach/companies/:companyId/conversation', requireAdminAuth, outreach.getConversation);
+router.put('/outreach/companies/:companyId/call-priority', requireAdminAuth, outreach.putCallPriority);
+router.post('/outreach/companies/:companyId/block', requireAdminAuth, outreach.postBlock);
+router.get('/outreach/export/csv', requireAdminAuth, outreach.exportCsv);
+router.get('/outreach/export/json', requireAdminAuth, outreach.exportJson);
 
 module.exports = router;

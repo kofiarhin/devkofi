@@ -1,0 +1,244 @@
+$border: #27272a;
+$text-main: #fafafa;
+$text-muted: #a1a1aa;
+$lime: #a3e635;
+$amber: #fbbf24;
+
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem 0;
+}
+
+.viewBtn {
+  color: $text-muted;
+  background: transparent;
+  border: 1px solid $border;
+  border-radius: 999px;
+  padding: 0.45rem 0.85rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    color: $text-main;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+}
+
+.viewActive {
+  color: #111827;
+  background-color: $lime;
+  border-color: $lime;
+
+  &:hover {
+    color: #111827;
+  }
+}
+
+.toolbarActions {
+  padding: 1rem 1.25rem;
+  align-self: end;
+}
+
+.exportControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid $border;
+}
+
+.exportNote {
+  color: $text-muted;
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+.success {
+  color: $lime;
+  font-size: 0.85rem;
+  padding: 0.75rem 1.25rem 0;
+  margin: 0;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.neutral {
+  color: $text-main;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid $border;
+}
+
+.warn {
+  color: $amber;
+  background-color: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.call {
+  color: $lime;
+  background-color: rgba(163, 230, 53, 0.1);
+  border: 1px solid rgba(163, 230, 53, 0.25);
+}
+
+.detailHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  font-size: 0.88rem;
+
+  dt {
+    color: $text-muted;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    color: $lime;
+  }
+}
+
+.sectionTitle {
+  font-size: 0.75rem;
+  color: $text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.5rem;
+}
+
+.notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  color: $amber;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.85rem;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.conversation {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.messageList,
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.timeline li {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+  border-left: 2px solid $border;
+  padding-left: 0.6rem;
+}
+
+.message {
+  border: 1px solid $border;
+  border-radius: 12px;
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.sent {
+  border-left: 3px solid $lime;
+}
+
+.received {
+  border-left: 3px solid $amber;
+}
+
+.messageMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: $text-muted;
+}
+
+.direction {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.messageSubject {
+  font-weight: 700;
+  margin: 0;
+}
+
+.messageAddresses {
+  font-size: 0.78rem;
+  color: $text-muted;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.messageBody {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  margin: 0;
+  color: $text-main;
+}
+
+.gmailLinks a {
+  color: $lime;
+  font-size: 0.85rem;
+}
+
+.blockConfirm {
+  display: grid;
+  gap: 0.75rem;
+
+  h4 {
+    font-size: 1.05rem;
+  }
+}
+
+.identityList {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}

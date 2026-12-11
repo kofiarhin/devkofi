@@ -14,9 +14,10 @@ import {
 } from '../../services/adminService';
 import downloadFile, { getFilenameFromDisposition } from '../../utils/downloadFile';
 import AdminBookingsTab from '../../components/AdminBookings/AdminBookingsTab';
+import AdminOutreachTab from '../../components/AdminOutreach/AdminOutreachTab';
 import s from './AdminDashboard.module.scss';
 
-const TABS = ['Bookings', 'Contact Messages', 'Newsletter Subscribers'];
+const TABS = ['Bookings', 'Contact Messages', 'Newsletter Subscribers', 'Outreach'];
 
 const getApiError = (error, fallback = 'Something went wrong. Please try again.') =>
   error?.response?.data?.error || fallback;
@@ -559,6 +560,7 @@ const AdminDashboard = () => {
           {activeTab === 0 && <AdminBookingsTab />}
           {activeTab === 1 && <ContactMessagesTab />}
           {activeTab === 2 && <NewsletterSubscribersTab />}
+          {activeTab === 3 && <AdminOutreachTab />}
         </div>
       </main>
     </div>

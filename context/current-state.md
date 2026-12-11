@@ -1,5 +1,10 @@
 # DevKofi Current State
 
+## Current checkpoint: IDE-262 private Outreach CRM in Admin
+
+- Admin → Outreach tab with these views: active, Needs attention, reusable contacts and call shortlist. It adds a company record with notes and an exact Gmail conversation (read-only), plus upvote, remove & block (company-level suppression) and reusable CSV/JSON exports. It uses prefixed `outreach_*` collections in the existing DevKofi database. `server/services/outreach/outreachSendGate.js` is the single pre-send suppression gate for the workflow.
+- Verified on a disposable local MongoDB and synthetic Gmail fixtures only: backend 133/133, client 212/212, lint, build, deploy tests 28/28, Playwright 14/14 (desktop and mobile). Not run: Docker CI stages, live data, Gmail runtime access, runner wiring, migration and deployment. See `docs/outreach/IDE-262-outreach-crm.md`.
+
 ## Current checkpoint: IDE-254 About, Mentorship and public-site styling
 
 - Removed decorative section dividers and card outlines across shared public-site styles, About, Mentorship, Blog, booking layout, header and footer; retained interactive control borders and focus indicators. Frontend suite 203/203, ESLint and production build passed. Owner visual review pending; not merged or deployed.
