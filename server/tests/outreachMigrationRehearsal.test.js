@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { randomUUID } = require('node:crypto');
+const { preflightCutover, applyForwardInsert } = require('../services/outreach/outreachMigrationAdapter');
 const { ALLOWLISTED_COLLECTIONS, planMigration, planRollback } =
   require('../services/outreach/outreachMigrationPlan');
 const { filterDiscoveryCandidates, sendWithGate } = require('../services/outreach/outreachSendGate');
@@ -13,7 +14,7 @@ rehearsal('isolated outreach migration using MongoDB', () => {
   let source;
   let destination;
   beforeAll(async () => {
-    if (!/^mongodb:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/atlas_rehearsal$/.test(uri)) {
+    if (!/^mongodb:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/atlas_rehearsal(?:\?directConnection=true)?$/.test(uri)) {
       throw new Error('Rehearsal requires a dedicated loopback MongoDB instance');
     }
     await mongoose.connect(uri, { dbName: prefix + '_target' });
@@ -31,11 +32,6 @@ rehearsal('isolated outreach migration using MongoDB', () => {
   const snapshot = async (db, names) => Object.fromEntries(await Promise.all(
     names.map(async (name) => [name, await db.collection(name).find({}).toArray()])
   ));
-  const copy = async (db, plan) => {
-    for (const [name, { insert }] of Object.entries(plan)) {
-      if (insert.length) await db.collection(name).insertMany(insert);
-    }
-  };
   test('preserves all eight collections, blocks known aliases and proves rollback', async () => {
     const id = 'orchid.example';
     const key = 'WF-0065:domain:orchid.example:initial';
@@ -56,9 +52,20 @@ rehearsal('isolated outreach migration using MongoDB', () => {
     for (const [name, rows] of Object.entries(fixtures)) await source.collection(name).insertMany(rows);
     await destination.collection('bookings').insertOne({ _id: 'untouched' });
     const original = await snapshot(source, names);
-    const first = planMigration(original, await snapshot(destination, mapped));
+    const guard = { sourceDb: source, targetDb: destination,
+      controlTrigger: { paused: true, verified: true }, backupVerified: true };
+    const first = await preflightCutover(guard);
     expect(first.ok).toBe(true);
-    await copy(destination, first.plan);
+    const session = await mongoose.connection.startSession();
+    try {
+      const applied = await session.withTransaction(() => applyForwardInsert({ ...guard, session }));
+      expect(applied.ok).toBe(true);
+      const retried = await session.withTransaction(() => applyForwardInsert({ ...guard, session }));
+      expect(retried.ok).toBe(true);
+      expect(Object.values(retried.counts).every((c) => c.insert === 0)).toBe(true);
+    } finally {
+      await session.endSession();
+    }
     const initialTarget = await snapshot(destination, mapped);
     expect(initialTarget.outreach_control[0].operatorEnabled).toBe(false);
     expect(initialTarget.outreach_identity_claims[0].actionId).toBe(key);
