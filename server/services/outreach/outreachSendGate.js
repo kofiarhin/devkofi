@@ -33,10 +33,8 @@ const filterDiscoveryCandidates = async (candidates) => {
 
 const markAction = (_id, fields) => OutreachAction.updateOne({ _id }, { $set: fields });
 
-// Pre-send: re-read suppression, atomically reserve the deterministic action
-// key, persist SENDING, call the sender once, then record the receipt. A
-// duplicate key, an existing reservation or an unknown outcome never resends.
-const sendWithGate = async ({ candidate, actionKey, type = 'initial', send, now = () => new Date() }) => {
+// Reads suppression for one candidate. Any read failure is a block (fail closed).
+const checkSuppression = async (candidate) => {
   let matches;
   try {
     matches = await findActiveMatches(candidateIdentity(candidate));
@@ -44,6 +42,31 @@ const sendWithGate = async ({ candidate, actionKey, type = 'initial', send, now 
     return { sent: false, reason: 'suppression_unavailable' };
   }
   if (matches.length) return { sent: false, reason: 'suppressed', suppressions: matches.map((m) => m.reason) };
+  return null;
+};
+
+// The reservation stays in place (FAILED) so the action key can never be won
+// again. If even that write fails, the row is left SENDING, which is also never
+// resent; the caller still gets the blocking reason, flagged so it can
+// reconcile the row instead of treating it as an uncertain send.
+const abandonReservation = async (actionKey, blocked) => {
+  try {
+    await markAction(actionKey, { status: 'FAILED' });
+    return blocked;
+  } catch {
+    return { ...blocked, outcomeRecorded: false };
+  }
+};
+
+// Pre-send: read suppression, atomically reserve the deterministic action key
+// as SENDING, then read suppression again and call the sender with no other
+// asynchronous step in between, so a block written while the send was queued
+// or being reserved is honoured. A block that lands after the sender has been
+// called cannot recall that message. A duplicate key, an existing reservation
+// or an unknown outcome never resends.
+const sendWithGate = async ({ candidate, actionKey, type = 'initial', send, now = () => new Date() }) => {
+  const blockedBeforeReserve = await checkSuppression(candidate);
+  if (blockedBeforeReserve) return blockedBeforeReserve;
 
   try {
     await OutreachAction.create({
@@ -59,6 +82,9 @@ const sendWithGate = async ({ candidate, actionKey, type = 'initial', send, now 
     if (error?.code === 11000) return { sent: false, reason: 'already_reserved' };
     return { sent: false, reason: 'reservation_failed' };
   }
+
+  const blockedAfterReserve = await checkSuppression(candidate);
+  if (blockedAfterReserve) return abandonReservation(actionKey, blockedAfterReserve);
 
   let receipt;
   try {

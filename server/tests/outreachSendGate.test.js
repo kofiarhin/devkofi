@@ -72,6 +72,80 @@ describe('discovery and pre-send gate', () => {
     expect(sends).toEqual([]);
   });
 
+  // Lets a test act at the exact point the reservation has been persisted but
+  // the sender has not been called yet (a queued send racing an admin action).
+  const afterReservation = (fn) => {
+    const create = OutreachAction.create.bind(OutreachAction);
+    return jest.spyOn(OutreachAction, 'create').mockImplementation(async (...args) => {
+      const reserved = await create(...args);
+      await fn();
+      return reserved;
+    });
+  };
+
+  it('does not send when a block lands after the reservation and before the send', async () => {
+    const candidate = { companyId: 'cedar.example', name: 'Cedar Synthetic', domains: ['cedar.example'], mailbox: 'new@cedar.example' };
+    const spy = afterReservation(() => removeAndBlockCompany('cedar.example', 'cedar.example', 'admin@test'));
+    const { send, sends } = fakeSender();
+    const result = await sendWithGate({ candidate, actionKey: 'WF-0065:INITIAL:cedar-race', send });
+    spy.mockRestore();
+    // Even with the block lifted, the abandoned claim can never be won again.
+    await OutreachSuppression.deleteOne({ _id: 'company:cedar.example' });
+    const retry = await sendWithGate({ candidate, actionKey: 'WF-0065:INITIAL:cedar-race', send });
+
+    expect(result).toEqual({ sent: false, reason: 'suppressed', suppressions: ['removed_by_admin'] });
+    expect(retry).toEqual({ sent: false, reason: 'already_reserved' });
+    expect(sends).toEqual([]);
+    expect((await OutreachAction.findById('WF-0065:INITIAL:cedar-race').lean()).status).toBe('FAILED');
+  });
+
+  it('does not send when a block on a known alias lands after the reservation', async () => {
+    const spy = afterReservation(() => removeAndBlockCompany('northwind.example', 'northwind.example', 'admin@test'));
+    const { send, sends } = fakeSender();
+    const result = await sendWithGate({ candidate: rediscovered, actionKey: 'WF-0065:INITIAL:nw-race', send });
+    spy.mockRestore();
+
+    expect(result).toMatchObject({ sent: false, reason: 'suppressed' });
+    expect(sends).toEqual([]);
+    expect((await OutreachAction.findById('WF-0065:INITIAL:nw-race').lean()).status).toBe('FAILED');
+  });
+
+  it('does not send when suppression becomes unreadable after the reservation', async () => {
+    let findSpy;
+    const spy = afterReservation(async () => {
+      findSpy = jest.spyOn(OutreachSuppression, 'find').mockImplementation(() => {
+        throw new Error('unavailable');
+      });
+    });
+    const { send, sends } = fakeSender();
+    const candidate = { companyId: 'kite.example', name: 'Kite Synthetic', domains: ['kite.example'], mailbox: 'hi@kite.example' };
+    const result = await sendWithGate({ candidate, actionKey: 'WF-0065:INITIAL:kite-unreadable', send });
+    findSpy.mockRestore();
+    const retry = await sendWithGate({ candidate, actionKey: 'WF-0065:INITIAL:kite-unreadable', send });
+    spy.mockRestore();
+
+    expect(result).toEqual({ sent: false, reason: 'suppression_unavailable' });
+    expect(retry).toEqual({ sent: false, reason: 'already_reserved' });
+    expect(sends).toEqual([]);
+    expect((await OutreachAction.findById('WF-0065:INITIAL:kite-unreadable').lean()).status).toBe('FAILED');
+  });
+
+  it('keeps the reservation and does not send when recording the skipped outcome fails', async () => {
+    const spy = afterReservation(() => removeAndBlockCompany('cedar.example', 'cedar.example', 'admin@test'));
+    const updateSpy = jest.spyOn(OutreachAction, 'updateOne').mockRejectedValueOnce(new Error('write failed'));
+    const { send, sends } = fakeSender();
+    const candidate = { companyId: 'cedar.example', name: 'Cedar Synthetic', domains: ['cedar.example'], mailbox: 'new@cedar.example' };
+    const result = await sendWithGate({ candidate, actionKey: 'WF-0065:INITIAL:cedar-markfail', send });
+    updateSpy.mockRestore();
+    const retry = await sendWithGate({ candidate, actionKey: 'WF-0065:INITIAL:cedar-markfail', send });
+    spy.mockRestore();
+
+    expect(result).toMatchObject({ sent: false, reason: 'suppressed', outcomeRecorded: false });
+    expect(retry).toMatchObject({ sent: false, reason: 'suppressed' });
+    expect(sends).toEqual([]);
+    expect((await OutreachAction.findById('WF-0065:INITIAL:cedar-markfail').lean()).status).toBe('SENDING');
+  });
+
   it('does not send when suppression cannot be read', async () => {
     const spy = jest.spyOn(OutreachSuppression, 'find').mockImplementation(() => {
       throw new Error('unavailable');
