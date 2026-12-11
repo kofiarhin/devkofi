@@ -17,11 +17,10 @@ import {
 } from "@phosphor-icons/react";
 import useContactMutation from "../../hooks/useContactMutation";
 import { BOOK_CALL_LABEL, BOOK_CALL_PATH } from "../../constants/booking";
+import { PUBLIC_CONTACT_EMAIL as contactEmail } from "../../constants/contact";
 import "./contact.styles.scss";
 
 const INITIAL_FORM = { name: "", email: "", subject: "", message: "" };
-
-const contactEmail = "kofiarhin69@gmail.com";
 
 const container = {
   hidden: { opacity: 0 },
