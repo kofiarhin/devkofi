@@ -1,18 +1,28 @@
+const { randomUUID } = require('node:crypto');
 const mongoose = require('mongoose');
 const OutreachAction = require('../models/outreach/OutreachAction');
 const OutreachSuppression = require('../models/outreach/OutreachSuppression');
 const OutreachCompany = require('../models/outreach/OutreachCompany');
 const { removeAndBlockCompany } = require('../services/outreach/outreachCompanyService');
 const { filterDiscoveryCandidates, sendWithGate } = require('../services/outreach/outreachSendGate');
-const { seedOutreach, resetOutreach } = require('./fixtures/outreachFixtures');
+const { seedOutreach } = require('./fixtures/outreachFixtures');
+
+// Both outreach suites seed identical IDs. Keep their MongoDB data separate
+// when Jest runs them in parallel against the same server.
+const testDbName = 'outreach_send_gate_test_' + randomUUID().replace(/-/g, '');
 
 beforeAll(async () => {
-  if (mongoose.connection.readyState === 0) await mongoose.connect(process.env.MONGO_URI);
+  await mongoose.connect(process.env.MONGO_URI, { dbName: testDbName });
 });
 beforeEach(seedOutreach);
 afterAll(async () => {
-  await resetOutreach();
-  await mongoose.disconnect();
+  try {
+    if (mongoose.connection.readyState === 1 && mongoose.connection.name === testDbName) {
+      await mongoose.connection.dropDatabase();
+    }
+  } finally {
+    await mongoose.disconnect();
+  }
 });
 
 const fakeSender = () => {
