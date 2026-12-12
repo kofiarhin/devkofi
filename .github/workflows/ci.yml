@@ -67,6 +67,24 @@ jobs:
           test -s Dockerfile.verify
           test -s Dockerfile.verify.dockerignore
           test -s compose.yaml
+      - name: Verify the production API can read private checkout files
+        run: |
+          git ls-files -z -- package.json package-lock.json server | xargs -0 chmod go-rwx
+          docker build -f Dockerfile -t devkofi-api-mode-ci .
+          docker run --rm --read-only --network none --entrypoint node devkofi-api-mode-ci -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            if (process.getuid() === 0) throw Error("API must not run as root");
+            const scan = (dir) => {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const file = path.join(dir, entry.name);
+                if (entry.isDirectory()) scan(file);
+                else if (entry.isFile()) fs.accessSync(file, fs.constants.R_OK);
+              }
+            };
+            fs.accessSync("package.json", fs.constants.R_OK);
+            scan("server");
+          '
   verify_frontend_docker:
     name: Verify frontend Docker build
     runs-on: ubuntu-latest
