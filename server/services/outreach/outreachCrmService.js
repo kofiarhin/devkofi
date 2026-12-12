@@ -26,8 +26,15 @@ const STATUS_LABELS = {
   not_contacted: 'Not contacted',
 };
 
+// Legacy outreach receipts contain ISO strings as well as BSON dates.
+const activityDate = (value) => {
+  if (!(value instanceof Date) && (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(value))) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isFinite(date.getTime()) ? date : null;
+};
+
 const latestDate = (dates) =>
-  dates.filter(Boolean).reduce((latest, date) => (!latest || date > latest ? date : latest), null);
+  dates.map(activityDate).filter(Boolean).reduce((latest, date) => (!latest || date > latest ? date : latest), null);
 
 const isUnresolvedBounce = (action, suppressions) =>
   action.type === 'bounce' &&
@@ -114,7 +121,7 @@ const compareByActivity = (a, b) => {
 };
 
 const compareByUpvote = (a, b) =>
-  (b.company.crm?.callUpvotedAt?.getTime() ?? 0) - (a.company.crm?.callUpvotedAt?.getTime() ?? 0) ||
+  (activityDate(b.company.crm?.callUpvotedAt)?.getTime() ?? 0) - (activityDate(a.company.crm?.callUpvotedAt)?.getTime() ?? 0) ||
   a.company._id.localeCompare(b.company._id);
 
 const VIEW_FILTERS = {
@@ -153,7 +160,7 @@ const toSummary = ({ company, state }) => ({
   needsAttention: state.needsAttention,
   lastActivityAt: state.lastActivityAt,
   callUpvoted: state.callUpvoted,
-  callUpvotedAt: company.crm?.callUpvotedAt || null,
+  callUpvotedAt: activityDate(company.crm?.callUpvotedAt),
   readyToCall: state.readyToCall,
 });
 
