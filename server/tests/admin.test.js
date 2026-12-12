@@ -1,3 +1,4 @@
+const { randomUUID } = require('node:crypto');
 const request = require('supertest');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
@@ -30,11 +31,12 @@ const getFutureSlot = (dayOffset = 0, hour = 16, minute = 0) => {
 
 const getSlotEnd = (slotStart) => new Date(slotStart.getTime() + 30 * 60 * 1000);
 
+// Other suites (e.g. newsletter) seed the same collections in parallel. A
+// private database keeps admin list/export assertions free of their rows.
+const testDbName = 'admin_test_' + randomUUID().replace(/-/g, '');
+
 beforeAll(async () => {
-  const uri = process.env.MONGO_URI;
-  if (mongoose.connection.readyState === 0) {
-    await mongoose.connect(uri);
-  }
+  await mongoose.connect(process.env.MONGO_URI, { dbName: testDbName });
 
   const hash = await bcrypt.hash(TEST_PASSWORD, 12);
   await Admin.deleteMany({ email: TEST_EMAIL });
@@ -57,13 +59,13 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await Admin.deleteMany({ email: TEST_EMAIL });
-  await ContactMessage.deleteMany({ email: 'alice@test.com' });
-  await NewsletterSubscriber.deleteMany({
-    email: { $in: ['older-subscriber@test.com', 'new-subscriber@test.com'] },
-  });
-  await Booking.deleteMany({ email: /admin-booking/i });
-  await mongoose.disconnect();
+  try {
+    if (mongoose.connection.readyState === 1 && mongoose.connection.name === testDbName) {
+      await mongoose.connection.dropDatabase();
+    }
+  } finally {
+    await mongoose.disconnect();
+  }
 });
 
 beforeEach(async () => {
