@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import useContactMessages from '../../hooks/queries/useContactMessages';
 import useNewsletterSubscribers from '../../hooks/queries/useNewsletterSubscribers';
 import useLogoutAdmin from '../../hooks/mutations/useLogoutAdmin';
@@ -14,6 +14,8 @@ import {
 } from '../../services/adminService';
 import downloadFile, { getFilenameFromDisposition } from '../../utils/downloadFile';
 import AdminBookingsTab from '../../components/AdminBookings/AdminBookingsTab';
+import AdminOutreachTab from '../../components/AdminOutreach/AdminOutreachTab';
+import { getOutreachStatus } from '../../services/outreachService';
 import s from './AdminDashboard.module.scss';
 
 const TABS = ['Bookings', 'Contact Messages', 'Newsletter Subscribers'];
@@ -523,6 +525,14 @@ const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState(0);
   const admin = useSelector((state) => state.auth.admin);
   const { mutate: logout, isPending: loggingOut } = useLogoutAdmin();
+  const { data: outreachEnabled = false } = useQuery({
+    queryKey: ['admin', 'outreach-capability', admin?.email],
+    queryFn: getOutreachStatus,
+    enabled: Boolean(admin?.email),
+    retry: false,
+  });
+  const tabs = outreachEnabled ? [...TABS, 'Outreach'] : TABS;
+  const visibleTab = activeTab < tabs.length ? activeTab : 0;
 
   return (
     <div className={s.page}>
@@ -541,14 +551,14 @@ const AdminDashboard = () => {
 
       <main className={s.main}>
         <div className={s.tabs} role="tablist" aria-label="Admin dashboard sections">
-          {TABS.map((tab, i) => (
+          {tabs.map((tab, i) => (
             <button
               key={tab}
               type="button"
               onClick={() => setActiveTab(i)}
-              className={`${s.tab} ${activeTab === i ? s.active : ''}`}
+              className={`${s.tab} ${visibleTab === i ? s.active : ''}`}
               role="tab"
-              aria-selected={activeTab === i}
+              aria-selected={visibleTab === i}
             >
               {tab}
             </button>
@@ -556,9 +566,10 @@ const AdminDashboard = () => {
         </div>
 
         <div className={s.card}>
-          {activeTab === 0 && <AdminBookingsTab />}
-          {activeTab === 1 && <ContactMessagesTab />}
-          {activeTab === 2 && <NewsletterSubscribersTab />}
+          {visibleTab === 0 && <AdminBookingsTab />}
+          {visibleTab === 1 && <ContactMessagesTab />}
+          {visibleTab === 2 && <NewsletterSubscribersTab />}
+          {outreachEnabled && visibleTab === 3 && <AdminOutreachTab />}
         </div>
       </main>
     </div>

@@ -1,0 +1,81 @@
+{
+  "threads": {
+    "thread000north": {
+      "id": "thread000north",
+      "messages": [
+        {
+          "id": "msg000north1",
+          "labelIds": ["SENT"],
+          "internalDate": "1764579600000",
+          "payload": {
+            "mimeType": "text/plain",
+            "headers": [
+              { "name": "From", "value": "DevKofi <info@devkofi.example>" },
+              { "name": "To", "value": "hello@northwind.example" },
+              { "name": "Subject", "value": "Synthetic: quicker bookings for Northwind" }
+            ],
+            "body": { "data": "SGVsbG8gTm9ydGh3aW5kLApUaGlzIGlzIGEgc3ludGhldGljIGZpeHR1cmUgbWVzc2FnZS4KUmVwbHkgU1RPUCB0byBvcHQgb3V0Lg" }
+          }
+        },
+        {
+          "id": "msg000unrelated",
+          "labelIds": ["INBOX"],
+          "internalDate": "1764583200000",
+          "payload": {
+            "mimeType": "text/plain",
+            "headers": [
+              { "name": "From", "value": "someone@unrelated.example" },
+              { "name": "To", "value": "info@devkofi.example" },
+              { "name": "Subject", "value": "UNRELATED MAIL" }
+            ],
+            "body": { "data": "VU5SRUxBVEVEIEJPRFk" }
+          }
+        }
+      ]
+    },
+    "thread000blue": {
+      "id": "thread000blue",
+      "messages": [
+        {
+          "id": "msg000blue2",
+          "labelIds": ["INBOX"],
+          "internalDate": "1764752400000",
+          "payload": {
+            "mimeType": "multipart/alternative",
+            "headers": [
+              { "name": "From", "value": "Bluefin <info@bluefin.example>" },
+              { "name": "To", "value": "info@devkofi.example" },
+              { "name": "Subject", "value": "Re: Synthetic: Bluefin" }
+            ],
+            "parts": [
+              {
+                "mimeType": "text/html",
+                "body": { "data": "PHA-VGhhbmtzLCBpbnRlcmVzdGVkITwvcD48c2NyaXB0PmFsZXJ0KDEpPC9zY3JpcHQ-PGltZyBzcmM9Imh0dHA6Ly90cmFjay5leGFtcGxlL3AucG5nIj48cD5DYWxsIG1lICZhbXA7IGNoYXQ8L3A-" }
+              },
+              {
+                "mimeType": "application/pdf",
+                "filename": "brochure.pdf",
+                "body": { "attachmentId": "att1" }
+              }
+            ]
+          }
+        },
+        {
+          "id": "msg000blue1",
+          "labelIds": ["SENT"],
+          "internalDate": "1764666000000",
+          "payload": {
+            "mimeType": "text/plain",
+            "headers": [
+              { "name": "From", "value": "DevKofi <info@devkofi.example>" },
+              { "name": "To", "value": "info@bluefin.example" },
+              { "name": "Subject", "value": "Synthetic: Bluefin" }
+            ],
+            "body": { "data": "SGVsbG8gQmx1ZWZpbiAoc3ludGhldGljKS4" }
+          }
+        }
+      ]
+    },
+    "thread000drift": { "simulateError": true }
+  }
+}
