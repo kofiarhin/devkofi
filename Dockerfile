@@ -3,10 +3,11 @@ FROM node:20-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
-COPY server/ ./server/
+# Git on Beast may check out updated files as 0600. Keep them readable by the runtime user.
+COPY --chown=node:node server/ ./server/
 
 USER node
 EXPOSE 4001
