@@ -66,7 +66,8 @@ function normalizeActionRecord(doc) {
     status,
     ...(legacySent && !doc.direction ? { direction: 'outbound' } : {}),
     ...(legacySent && !doc.type ? { type: 'initial' } : {}),
-    mailbox: doc.mailbox || doc.to,
+    // Some legacy control receipts have no mailbox; do not invent one or store undefined.
+    ...(doc.mailbox || doc.to ? { mailbox: doc.mailbox || doc.to } : {}),
     occurredAt: doc.occurredAt || doc.sentAt || doc.recordedAt,
     gmail: {
       messageId: (doc.gmail && doc.gmail.messageId) || doc.gmailMessageId || null,
